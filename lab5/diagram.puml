@@ -1,0 +1,76 @@
+@startuml
+title UC5 — Component Diagram (Online Clothing Store)
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam dpi 150
+left to right direction
+
+actor "Guest" as Guest
+actor "Authenticated user\n(Customer)" as Customer
+actor "Admin" as Admin
+
+package "System Boundary" {
+
+  component "UI" as UI
+
+  interface "ICheckoutAPI" as ICheckoutAPI
+  component "CheckoutController" as CheckoutController
+  ICheckoutAPI -up- CheckoutController
+
+  interface "IOrderManagement" as IOrderMgmt
+  component "OrderService" as OrderService
+  IOrderMgmt -up- OrderService
+
+  interface "IProductReservation" as IProdRes
+  component "ProductService" as ProductService
+  IProdRes -up- ProductService
+
+  interface "IPaymentProcessing" as IPayProc
+  component "PaymentService" as PaymentService
+  IPayProc -up- PaymentService
+
+  interface "INotificationClient" as INotifClient
+  component "NotificationService" as NotificationService
+  INotifClient -up- NotificationService
+
+  interface "IDataAccess" as IDAL
+  component "Data Access Layer (DAL)" as DAL
+  IDAL -up- DAL
+
+  interface "ISQLDatabase" as IDB
+  database "PostgreSQL" as PostgreSQL
+  IDB -up- PostgreSQL
+}
+
+package "External Systems" {
+  interface "IPaymentServiceAPI" as IPaySvcAPI
+  component "External Payment service\n(HTTPS / TLS 1.3, PCI DSS)" as ExtPay <<external>>
+  IPaySvcAPI -up- ExtPay
+}
+
+' Користувачі -> UI
+Guest --> UI : REST / HTTPS\n(каталог, залишки, кошик)
+Customer --> UI : REST / HTTPS\n(оформлення, оплата, повтор)
+Admin --> UI : REST / HTTPS\n(каталог, залишки)
+
+' Вхід та оркестрація замовлення
+UI ..> ICheckoutAPI : REST\n(ICheckoutAPI)
+CheckoutController ..> IOrderMgmt : IOrderManagement
+
+' Внутрішні сервіси
+OrderService ..> IProdRes : внутрішній виклик\n(IProductReservation: резервування і залишки)
+OrderService ..> IPayProc : внутрішній виклик\n(IPaymentProcessing: оплата, повтор, статус)
+OrderService ..> INotifClient : внутрішній виклик\n(INotificationClient: сповіщення)
+
+' Робота з даними через DAL та PostgreSQL
+OrderService ..> IDAL : внутрішній виклик\n(IDataAccess: Order, OrderItem, unitPrice, кошик)
+ProductService ..> IDAL : внутрішній виклик\n(IDataAccess: каталог, ціни, stock_quantity)
+PaymentService ..> IDAL : SQL\n(IDataAccess: спроби оплати Payment)
+DAL ..> IDB : SQL\n(ISQLDatabase)
+
+' Зовнішній платіжний сервіс
+PaymentService ..> IPaySvcAPI : REST / HTTPS\n(IPaymentServiceAPI: запит / таймаут)
+ExtPay -.-> PaymentService : результат оплати (SUCCESS / DECLINED)
+
+@enduml
