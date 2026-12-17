@@ -66,7 +66,7 @@ OrderService ..> INotifClient : внутрішній виклик\n(INotificatio
 ' Робота з даними через DAL та PostgreSQL
 OrderService ..> IDAL : внутрішній виклик\n(IDataAccess: Order, OrderItem, unitPrice, кошик)
 ProductService ..> IDAL : внутрішній виклик\n(IDataAccess: каталог, ціни, stock_quantity)
-PaymentService ..> IDAL : SQL\n(IDataAccess: спроби оплати Payment)
+PaymentService ..> IDAL : внутрішній виклик\n(IDataAccess: спроби оплати Payment)
 DAL ..> IDB : SQL\n(ISQLDatabase)
 
 ' Зовнішній платіжний сервіс
