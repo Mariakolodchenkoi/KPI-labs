@@ -56,7 +56,7 @@ Admin --> UI : REST / HTTPS\n(каталог, залишки)
 
 ' Вхід та оркестрація замовлення
 UI ..> ICheckoutAPI : REST\n(ICheckoutAPI)
-CheckoutController ..> IOrderMgmt : IOrderManagement
+CheckoutController ..> IOrderMgmt : внутрішній виклик\n(IOrderManagement)
 
 ' Внутрішні сервіси
 OrderService ..> IProdRes : внутрішній виклик\n(IProductReservation: резервування і залишки)
@@ -71,6 +71,6 @@ DAL ..> IDB : SQL\n(ISQLDatabase)
 
 ' Зовнішній платіжний сервіс
 PaymentService ..> IPaySvcAPI : REST / HTTPS\n(IPaymentServiceAPI: запит / таймаут)
-ExtPay -.-> PaymentService : результат оплати (SUCCESS / DECLINED)
+ExtPay -.-> PaymentService : Webhook\nрезультат оплати (SUCCESS / DECLINED)
 
 @enduml
